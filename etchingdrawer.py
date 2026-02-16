@@ -109,6 +109,14 @@ while True: # Główna pętla programu.
     elif response == 'C':
         canvas = {}     # Usuń dane ze słownika canvas.
         moves.append('C')   # Zapisz ten ruch.
+        """
+        # Reset na środek:
+        cursorX = CANVAS_WIDTH // 2
+        cursorY = CANVAS_HEIGHT // 2
+        """
+        # Reset na początek:
+        cursorX = 0
+        cursorY = 0
     elif response == 'F':
         # Zapisz łańcuch znaków w pliku tekstowym:
         try:
