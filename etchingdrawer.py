@@ -1,6 +1,6 @@
 """Znikopis, autor Al Sweigart
 Program rysujący linię ciągłą na ekranie za pomocą klawiszy WSAD.
-np. fkraktal krzywej Hilberta:
+np. fraktal krzywej Hilberta:
 SDWDDSASDSAAWASSDSASSDWDSDWWAWDDDSASSDWDSDWWAWDWWASAAWDWAWDDSDW.
 Większy fraktal Hilberta:
 DDSAASSDDWDDSDDWWAAWDDDDSDDWDDDDSAASDDSAAAAWAASSSDDWDDDDSAASDDSAAAAWA
@@ -10,7 +10,7 @@ AAAAWAASSDDSAASSDDWDDSDDWWAAWDDDDDDSAASSDDWDDSDDWWAAWDDWWAASAAAAWDDWA
 AWDDDDSDDWWAAWDDWWAASAAWAASSDDSAAAAWAASAAAAWDDWAAWDDDDSDDWWWAASAAAAWD
 DWAAWDDDDSDDWDDDDSAASSDDWDDSDDWWAAWDD."""
 
-import shutil, sys 
+import shutil, sys, os 
 
 # Deklaracja stałych dla znaków linii:
 UP_DOWN_CHAR        = chr(9474) 
@@ -88,6 +88,7 @@ def getCanvasString(canvasData, cx, cy):
 moves = []
 while True: # Główna pętla programu.
     # Narysuj linię na podstawie danych w słowniku canvas:
+    os.system('cls' if os.name == 'nt' else 'clear')
     print(getCanvasString(canvas, cursorX, cursorY))
 
     print('WASD: ruch, H: pomoc, C: wyczyść, '
@@ -127,37 +128,34 @@ while True: # Główna pętla programu.
         if command not in ('W', 'A', 'S', 'D'):
             continue    # Pomiń tą literę i przejdź do kolejnej. 
         moves.append(command)   # Zapisz ten ruch.
-
-        # Pierwsza linia, którą dodajemy, musi tworzyć pełną linię:
-        if command in ('W', 'S'):
-            # Spraw by pierwsza linia była pozioma:
-            canvas[(cursorX, cursorY)] = set(['W', 'S'])
-        elif command in ('A', 'D'):
-            # Spraw by pierwsza linia była pionowa:
-            canvas[(cursorX, cursorY)] = set(['A', 'D'])
-
-        # Zaktualizuj wartości x i y:
-        if command == 'W' and cursorY > 0:
-            canvas[(cursorX, cursorY)].add(command)
-            cursorY = cursorY - 1
-        elif command == 'S' and cursorY < CANVAS_HEIGHT - 1:
-            canvas[(cursorX, cursorY)].add(command)
-            cursorY = cursorY + 1
-        elif command == 'A' and cursorX > 0:
-            canvas[(cursorX, cursorY)].add(command)
-            cursorX = cursorX - 1
-        elif command == 'D' and cursorX <CANVAS_WIDTH - 1:
-            canvas[(cursorX, cursorY)].add(command)
-            cursorX = cursorX + 1
-        else:
-            # Jeśli kursor się nie rusza, ponieważ wyszedł poza ekran,
-            # nie zmieniaj zestawu w słowniku
-            # canvas[(cursorX, cursorY)].
-            continue
-
-        # Jeśli nie ma zestawu dla (cursorX, cursorY), dodaj pusty zestaw:
+        
+        # INICJACJA PUNKTU: Jeśli punktu nie ma w słowniku, stwórz pusty zestaw
         if (cursorX, cursorY) not in canvas:
             canvas[(cursorX, cursorY)] = set()
+
+        # Kierunki wyjściowe z obecnego punktu
+        if command == 'W' and cursorY > 0:
+            canvas[(cursorX, cursorY)].add('W') # Dodajemy kierunek do istniejącego zestawu
+            cursorY -= 1
+        elif command == 'S' and cursorY < CANVAS_HEIGHT - 1:
+            canvas[(cursorX, cursorY)].add('S')
+            cursorY += 1
+        elif command == 'A' and cursorX > 0:
+            canvas[(cursorX, cursorY)].add('A')
+            cursorX -= 1
+        elif command == 'D' and cursorX < CANVAS_WIDTH - 1:
+            canvas[(cursorX, cursorY)].add('D')
+            cursorX += 1
+        else:
+            continue # Jeśli kursor nie mógł się ruszyć, nie dodajemy połączenia powrotnego
+
+        # POŁĄCZENIE POWROTNE: W nowym punkcie dodajemy kierunek "skąd przyszliśmy"
+        if (cursorX, cursorY) not in canvas:
+            canvas[(cursorX, cursorY)] = set()
+        
+        # Dodajemy przeciwny kierunek
+        oprzyj_kierunki = {'W': 'S', 'S': 'W', 'A': 'D', 'D': 'A'}
+        canvas[(cursorX, cursorY)].add(oprzyj_kierunki[command])
 
         # Dodaj łańcuch znaków wyznaczający kierunek do zestawu punktów xy:
         if command == 'W':
@@ -168,4 +166,3 @@ while True: # Główna pętla programu.
             canvas[(cursorX, cursorY)].add('D')
         elif command == 'D':
             canvas[(cursorX, cursorY)].add('A')
-            
